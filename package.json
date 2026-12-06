@@ -1,0 +1,7 @@
+{
+  "name": "wear-with-joy",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js"
+  }
+}

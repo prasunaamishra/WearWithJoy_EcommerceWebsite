@@ -10,6 +10,7 @@ const { getJwtSecret } = require('./utils/auth')
 
 const app = express()
 const port = process.env.PORT || 5000
+const isDevelopment = process.argv.includes('--dev')
 
 app.use(express.json({ limit: '10kb' }))
 app.use(cookieParser())
@@ -45,8 +46,12 @@ app.use((error, request, response, next) => {
 
 async function startServer() {
   try {
-    getJwtSecret()
-    await connectToDatabase()
+    if (isDevelopment) {
+      console.log('Development mode: starting without MongoDB.')
+    } else {
+      getJwtSecret()
+      await connectToDatabase()
+    }
 
     app.listen(port, () => {
       console.log(`Backend server is running at http://localhost:${port}`)

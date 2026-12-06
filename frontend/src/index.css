@@ -59,6 +59,35 @@ button {
   background: #fffdfb;
 }
 
+.backend-connection {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  border-bottom: 1px solid #f0e9e6;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.backend-connection::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a89498;
+  content: '';
+}
+
+.backend-connection-connected::before {
+  background: #4b8a5a;
+}
+
+.backend-connection-disconnected::before {
+  background: #b64752;
+}
+
 .navbar {
   display: flex;
   min-height: 86px;

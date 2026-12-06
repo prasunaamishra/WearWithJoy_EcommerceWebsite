@@ -1,4 +1,4 @@
-function Navbar({ user, onLogout, logoutError }) {
+function Navbar({ user, onLogout, logoutError, backendStatus }) {
   return (
     <header className="site-header">
       <nav className="navbar page-width" aria-label="Main navigation">
@@ -41,6 +41,9 @@ function Navbar({ user, onLogout, logoutError }) {
           </button>
         </div>
       </nav>
+      <p className={`backend-connection backend-connection-${backendStatus}`} role="status">
+        Frontend / Backend: {backendStatus}
+      </p>
       {logoutError && <p className="nav-error" role="alert">{logoutError}</p>}
     </header>
   )

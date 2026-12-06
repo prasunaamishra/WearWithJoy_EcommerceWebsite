@@ -50,6 +50,31 @@ function App() {
   const [sessionLoading, setSessionLoading] = useState(true)
   const [sessionError, setSessionError] = useState('')
   const [logoutError, setLogoutError] = useState('')
+  const [backendStatus, setBackendStatus] = useState('checking')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function checkBackend() {
+      try {
+        const response = await fetch('/api/test', { signal: controller.signal })
+        if (!response.ok) throw new Error('Backend health check failed.')
+        await response.json()
+        setBackendStatus('connected')
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setBackendStatus('disconnected')
+        }
+      }
+    }
+
+    checkBackend()
+    const intervalId = window.setInterval(checkBackend, 5000)
+    return () => {
+      controller.abort()
+      window.clearInterval(intervalId)
+    }
+  }, [])
 
   useEffect(() => {
     function handleHashChange() {
@@ -103,7 +128,12 @@ function App() {
 
   return (
     <>
-      <Navbar user={user} onLogout={handleLogout} logoutError={logoutError} />
+      <Navbar
+        user={user}
+        onLogout={handleLogout}
+        logoutError={logoutError}
+        backendStatus={backendStatus}
+      />
       {sessionError && <p className="nav-error" role="alert">{sessionError}</p>}
       {page === 'login' ? (
         <LoginPage onAuthenticated={handleAuthenticated} />
