@@ -6,7 +6,7 @@ const services = [
   {
     name: 'backend',
     cwd: path.join(root, 'backend'),
-    args: ['--watch', 'server.js', '--dev'],
+    args: ['--watch', 'server.js'],
   },
   {
     name: 'frontend',

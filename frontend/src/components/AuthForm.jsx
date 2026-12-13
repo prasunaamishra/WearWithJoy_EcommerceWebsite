@@ -8,10 +8,20 @@ function AuthForm({ mode, onAuthenticated }) {
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setIsSubmitting(true)
 
     const formData = new FormData(event.currentTarget)
-    const payload = Object.fromEntries(formData.entries())
+    const password = formData.get('password')
+    if (isRegister && password !== formData.get('confirmPassword')) {
+      setError('Your passwords do not match.')
+      return
+    }
+
+    setIsSubmitting(true)
+    const payload = {
+      email: formData.get('email'),
+      password,
+    }
+    if (isRegister) payload.name = formData.get('name')
 
     try {
       const response = await fetch(`/api/auth/${mode}`, {
@@ -40,75 +50,107 @@ function AuthForm({ mode, onAuthenticated }) {
   }
 
   return (
-    <main className="auth-page page-width">
-      <section className="auth-panel" aria-labelledby="auth-title">
-        <p className="eyebrow">{isRegister ? 'Your feel-good wardrobe awaits' : 'Welcome back'}</p>
-        <h1 id="auth-title">{isRegister ? 'Create your account' : 'Log in to Wear with Joy'}</h1>
-        <p className="auth-intro">
-          {isRegister
-            ? 'Join us for easy, joyful style. Your account will be a customer account.'
-            : 'Sign in to your account and make yourself at home.'}
-        </p>
+    <main className="auth-screen">
+      <section className="auth-card" aria-labelledby="auth-title">
+        <aside className="auth-brand-panel">
+          <a className="auth-logo" href="/" aria-label="Wear with Joy home">
+            <span aria-hidden="true">♙</span> WEAR WITH JOY
+          </a>
+          <div className="auth-brand-copy">
+            <h2>
+              {isRegister
+                ? 'Join our Kathmandu fashion community.'
+                : 'Welcome back to effortless wardrobe styling.'}
+            </h2>
+            <p>
+              {isRegister
+                ? 'Save your measurements for instant size recommendations, track orders, and try outfits virtually.'
+                : 'Sign in to access your saved Virtual Fitting Room looks, size profile, and Kathmandu delivery updates.'}
+            </p>
+          </div>
+        </aside>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {isRegister && (
-            <label>
-              Name
+        <div className="auth-content">
+          <div className="auth-form-heading">
+            <p className="auth-eyebrow">{isRegister ? 'New customer' : 'Account sign in'}</p>
+            <h1 id="auth-title">{isRegister ? 'Create Your Account' : 'Sign In to Your Account'}</h1>
+            <p>
+              {isRegister
+                ? 'Fill in your details below to start shopping with Wear with Joy.'
+                : 'Enter your email and password to continue shopping.'}
+            </p>
+          </div>
+
+          <form className={`auth-form auth-form-${mode}`} onSubmit={handleSubmit}>
+            {isRegister && (
+              <label className="auth-field auth-field-full">
+                Full name
+                <input
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your full name"
+                  minLength="2"
+                  maxLength="80"
+                  required
+                />
+              </label>
+            )}
+            <label className={`auth-field${isRegister ? ' auth-field-full' : ''}`}>
+              Email address
               <input
-                name="name"
-                type="text"
-                autoComplete="name"
-                minLength="2"
-                maxLength="80"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                maxLength="254"
                 required
               />
             </label>
-          )}
-          <label>
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength="254"
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              autoComplete={isRegister ? 'new-password' : 'current-password'}
-              minLength="8"
-              required
-            />
-            {isRegister && <span className="input-hint">Use at least 8 characters.</span>}
-          </label>
+            <label className="auth-field">
+              Password
+              <input
+                name="password"
+                type="password"
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                placeholder={isRegister ? 'Create password' : 'Enter your password'}
+                minLength="8"
+                required
+              />
+            </label>
+            {isRegister && (
+              <label className="auth-field">
+                Confirm password
+                <input
+                  name="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Repeat password"
+                  minLength="8"
+                  required
+                />
+              </label>
+            )}
 
-          {error && <p className="auth-error" role="alert">{error}</p>}
+            {error && <p className="auth-error" role="alert">{error}</p>}
 
-          <button className="button button-primary auth-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting
-              ? 'Please wait...'
-              : isRegister
-                ? 'Create account'
-                : 'Log in'}
-          </button>
-        </form>
+            <button className="auth-submit" type="submit" disabled={isSubmitting}>
+              {isSubmitting
+                ? 'Please wait...'
+                : isRegister
+                  ? 'Create Account'
+                  : 'Log In'}
+            </button>
+          </form>
 
-        <p className="auth-switch">
-          {isRegister ? 'Already have an account?' : 'New to Wear with Joy?'}{' '}
-          <a href={isRegister ? '#/login' : '#/register'}>
-            {isRegister ? 'Log in' : 'Create an account'}
-          </a>
-        </p>
+          <p className="auth-switch">
+            {isRegister ? 'Already have an account?' : 'New to Wear with Joy?'}{' '}
+            <a href={isRegister ? '/login' : '/register'}>
+              {isRegister ? 'Log in' : 'Create an account'}
+            </a>
+          </p>
+        </div>
       </section>
-      <aside className="auth-aside">
-        <span className="auth-aside-flower" aria-hidden="true">✿</span>
-        <p>Good clothes.<br /><em>Good mood.</em></p>
-        <span className="auth-aside-note">A little joy, in every outfit.</span>
-      </aside>
     </main>
   )
 }

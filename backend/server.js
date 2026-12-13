@@ -6,11 +6,11 @@ const connectToDatabase = require('./config/db')
 const authRoutes = require('./routes/auth')
 const accessRoutes = require('./routes/access')
 const staffRoutes = require('./routes/staff')
+const productRoutes = require('./routes/products')
 const { getJwtSecret } = require('./utils/auth')
 
 const app = express()
 const port = process.env.PORT || 5000
-const isDevelopment = process.argv.includes('--dev')
 
 app.use(express.json({ limit: '10kb' }))
 app.use(cookieParser())
@@ -22,6 +22,7 @@ app.get('/api/test', (request, response) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/access', accessRoutes)
 app.use('/api/staff', staffRoutes)
+app.use('/api/products', productRoutes)
 
 app.use((request, response) => {
   response.status(404).json({ message: 'Route not found.' })
@@ -46,12 +47,8 @@ app.use((error, request, response, next) => {
 
 async function startServer() {
   try {
-    if (isDevelopment) {
-      console.log('Development mode: starting without MongoDB.')
-    } else {
-      getJwtSecret()
-      await connectToDatabase()
-    }
+    getJwtSecret()
+    await connectToDatabase()
 
     app.listen(port, () => {
       console.log(`Backend server is running at http://localhost:${port}`)
