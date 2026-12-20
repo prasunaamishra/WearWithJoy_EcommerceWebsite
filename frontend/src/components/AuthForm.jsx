@@ -102,7 +102,7 @@ function AuthForm({ mode, onAuthenticated }) {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="Enter valid email address"
                 maxLength="254"
                 required
               />
