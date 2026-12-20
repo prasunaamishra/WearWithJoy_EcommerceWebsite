@@ -35,6 +35,14 @@ const userSchema = new mongoose.Schema(
       enum: ['customer', 'staff', 'admin'],
       default: 'customer',
     },
+    cart: [{
+      product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+      size: { type: String, required: true, maxlength: 8 },
+      quantity: { type: Number, required: true, min: 1, max: 20, default: 1 },
+    }],
+    favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+    phone: { type: String, trim: true, maxlength: 30, default: '' },
+    address: { type: String, trim: true, maxlength: 300, default: '' },
   },
   {
     timestamps: true,

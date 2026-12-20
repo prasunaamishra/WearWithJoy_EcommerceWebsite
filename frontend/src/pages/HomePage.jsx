@@ -7,9 +7,12 @@ const categories = [
   { name: 'Co-ord Sets', count: '24 styles' },
 ]
 
-function HomePage({ searchTerm, onAddToCart }) {
+function HomePage({ searchTerm, onAddToCart, user }) {
   const [products, setProducts] = useState([])
   const [favoriteIds, setFavoriteIds] = useState([])
+  const [sizes, setSizes] = useState({})
+  const [category, setCategory] = useState('')
+  const [detailsProduct, setDetailsProduct] = useState(null)
   const [loadingProducts, setLoadingProducts] = useState(true)
   const [productError, setProductError] = useState('')
 
@@ -21,6 +24,7 @@ function HomePage({ searchTerm, onAddToCart }) {
       setProductError('')
       const query = new URLSearchParams()
       if (searchTerm.trim()) query.set('search', searchTerm.trim())
+      if (category) query.set('category', category)
 
       try {
         const queryString = query.toString()
@@ -54,14 +58,19 @@ function HomePage({ searchTerm, onAddToCart }) {
 
     loadProducts()
     return () => controller.abort()
-  }, [searchTerm])
+  }, [searchTerm, category])
+
+  useEffect(() => {
+    if (!user || user.role !== 'customer') { setFavoriteIds([]); return }
+    fetch('/api/customer/favorites', { credentials: 'include' }).then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) setFavoriteIds(data.products.map((product) => product.id)) }).catch(() => {})
+  }, [user])
 
   function toggleFavorite(productId) {
-    setFavoriteIds((currentIds) => (
-      currentIds.includes(productId)
-        ? currentIds.filter((id) => id !== productId)
-        : [...currentIds, productId]
-    ))
+    if (!user) { window.location.href = '/login'; return }
+    fetch(`/api/customer/favorites/${productId}`, { method: 'PUT', credentials: 'include' })
+      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.message); setFavoriteIds((ids) => data.favorite ? [...ids, productId] : ids.filter((id) => id !== productId)) })
+      .catch((error) => setProductError(error.message || 'Could not update favorites.'))
   }
 
   return (
@@ -98,17 +107,17 @@ function HomePage({ searchTerm, onAddToCart }) {
             <a className="text-link" href="#new-arrivals">View All <span aria-hidden="true">→</span></a>
           </div>
           <div className="category-grid">
-            {categories.map((category) => (
-              <a className="category-card" href="#new-arrivals" key={category.name}>
+            {categories.map((item) => (
+              <button className={`category-card${item.name === category ? ' category-selected' : ''}`} onClick={() => setCategory(item.name)} key={item.name}>
                 <span className="category-image-placeholder" aria-hidden="true" />
                 <span className="category-info">
                   <span>
-                    <strong>{category.name}</strong>
-                    <small>{category.count}</small>
+                    <strong>{item.name}</strong>
+                    <small>{item.count}</small>
                   </span>
                   <span className="card-arrow" aria-hidden="true">→</span>
                 </span>
-              </a>
+              </button>
             ))}
           </div>
         </section>
@@ -126,6 +135,7 @@ function HomePage({ searchTerm, onAddToCart }) {
               Showing results for “{searchTerm}”
             </p>
           )}
+          <div className="catalog-tools"><span>{products.length} styles available</span><label>Category <select value={category} onChange={(event) => setCategory(event.target.value)}><option value="">All categories</option>{categories.map((item) => <option key={item.name}>{item.name}</option>)}</select></label></div>
           <div className="product-grid">
             {productError ? (
               <p className="catalog-error" role="alert">{productError}</p>
@@ -168,11 +178,12 @@ function HomePage({ searchTerm, onAddToCart }) {
                         <del>NPR {product.compareAtPrice.toLocaleString('en-IN')}</del>
                       )}
                     </p>
+                    <label className="product-size">Size <select value={sizes[product.id] || product.sizes[0]} onChange={(event) => setSizes({ ...sizes, [product.id]: event.target.value })}>{product.sizes.map((size) => <option key={size}>{size}</option>)}</select></label>
                     <div className="product-actions">
-                      <button className="store-button store-button-primary" type="button" onClick={onAddToCart}>
+                      <button className="store-button store-button-primary" type="button" onClick={() => onAddToCart(product, sizes[product.id] || product.sizes[0])}>
                         Add to Cart
                       </button>
-                      <button className="store-button store-button-soft" type="button" disabled>
+                      <button className="store-button store-button-soft" type="button" onClick={() => setDetailsProduct(product)}>
                         Details
                       </button>
                     </div>
@@ -204,6 +215,7 @@ function HomePage({ searchTerm, onAddToCart }) {
           <div><span aria-hidden="true">◉</span><p><strong>24/7 Support</strong><small>We’re here to help</small></p></div>
         </section>
       </div>
+      {detailsProduct && <div className="product-modal-backdrop" role="presentation" onClick={() => setDetailsProduct(null)}><section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-detail-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close details" onClick={() => setDetailsProduct(null)}>×</button>{detailsProduct.imageUrl && <img src={detailsProduct.imageUrl} alt={detailsProduct.name}/>}<p className="store-eyebrow">{detailsProduct.category}</p><h2 id="product-detail-title">{detailsProduct.name}</h2><p>Available sizes: {detailsProduct.sizes.join(', ')}</p><strong>{`NPR ${detailsProduct.price.toLocaleString('en-IN')}`}</strong><button className="store-button store-button-primary" type="button" onClick={() => { onAddToCart(detailsProduct, sizes[detailsProduct.id] || detailsProduct.sizes[0]); setDetailsProduct(null) }}>Add to cart</button></section></div>}
     </main>
   )
 }

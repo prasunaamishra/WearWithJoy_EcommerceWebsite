@@ -1454,7 +1454,18 @@ body {
 
 .category-card {
   display: block;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+
+.category-selected { border-color: var(--store-wine); box-shadow: 0 0 0 1px var(--store-wine); }
+.catalog-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -3px 0 14px; color: var(--store-muted); font-size: 11px; }
+.catalog-tools label, .product-size { display: flex; align-items: center; gap: 8px; }
+.catalog-tools select, .product-size select { min-height: 32px; border: 1px solid var(--store-line); background: #fff; color: var(--store-ink); padding: 0 9px; font: inherit; }
+.product-size { margin: 8px 0; font-size: 10px; color: var(--store-muted); }
 
 .category-image-placeholder {
   display: block;
@@ -1755,6 +1766,51 @@ body {
   color: #f1dfe4;
   font-size: 9px;
 }
+
+.customer-page { min-height: 62vh; padding-top: 44px; padding-bottom: 56px; }
+.customer-heading { padding-bottom: 22px; }
+.customer-heading h1 { margin: 4px 0; font: 600 clamp(30px, 4vw, 44px)/1.15 'Playfair Display', Georgia, serif; color: var(--store-ink); }
+.customer-heading > p:last-child { margin: 7px 0 0; color: var(--store-muted); font-size: 13px; }
+.customer-tabs { display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--store-line); margin-bottom: 24px; }
+.customer-tabs button { flex: 0 0 auto; padding: 12px 15px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--store-muted); cursor: pointer; font: inherit; font-size: 12px; }
+.customer-tabs button.is-selected { border-color: var(--store-wine); color: var(--store-wine); font-weight: 700; }
+.customer-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.customer-panel, .account-section { padding: 20px; border: 1px solid var(--store-line); border-radius: 12px; background: #fff; }
+.customer-panel h2, .account-section h2 { margin: 5px 0 8px; color: var(--store-ink); font: 600 23px 'Playfair Display', Georgia, serif; }
+.customer-panel > p:not(.store-eyebrow) { min-height: 38px; color: var(--store-muted); font-size: 12px; line-height: 1.6; }
+.customer-panel .store-button { margin-top: 8px; }
+.account-section { max-width: 760px; }
+.account-empty { color: var(--store-muted); font-size: 13px; }
+.account-empty a { color: var(--store-wine); text-decoration: underline; }
+.account-list { display: grid; gap: 10px; margin-top: 16px; }
+.account-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--store-line); }
+.account-row img { width: 58px; height: 68px; border-radius: 5px; object-fit: cover; }
+.account-row > div { flex: 1; }
+.account-row h3 { margin: 0 0 5px; font-size: 13px; }
+.account-row p, .order-card p { margin: 0; color: var(--store-muted); font-size: 11px; }
+.account-message { max-width: 760px; padding: 11px 13px; background: #edf6ef; color: #245c34; font-size: 12px; }
+.account-error { background: #fff0f0; color: #a22d45; }
+.checkout-form, .profile-form { display: grid; gap: 13px; max-width: 500px; margin-top: 24px; }
+.checkout-form h3 { margin: 0; font-size: 15px; }
+.checkout-form label, .profile-form label { display: grid; gap: 6px; color: var(--store-ink); font-size: 11px; font-weight: 600; }
+.checkout-form input, .checkout-form textarea, .profile-form input, .profile-form textarea { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--store-line); border-radius: 3px; background: white; color: var(--store-ink); font: inherit; font-size: 12px; }
+.checkout-form textarea, .profile-form textarea { min-height: 78px; resize: vertical; }
+.profile-form input:disabled { background: #f8f3f4; color: var(--store-muted); }
+.checkout-total { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--store-line); color: var(--store-ink); font-size: 13px; }
+.checkout-form small { color: var(--store-muted); font-size: 10px; }
+.order-card { display: grid; grid-template-columns: 1fr auto; gap: 9px 15px; padding: 14px; border: 1px solid var(--store-line); border-radius: 8px; font-size: 12px; }
+.order-card > div { display: grid; gap: 4px; }
+.order-card > div span { color: var(--store-muted); font-size: 10px; }
+.order-card p { grid-column: 1 / -1; }
+.order-status { align-self: start; padding: 4px 8px; border-radius: 20px; background: var(--store-pink); color: var(--store-wine); text-transform: capitalize; }
+.product-modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(35, 20, 25, .55); }
+.product-modal { position: relative; display: grid; width: min(100%, 450px); gap: 12px; padding: 26px; border-radius: 12px; background: white; }
+.product-modal > img { width: 100%; max-height: 270px; object-fit: cover; border-radius: 7px; }
+.product-modal h2 { margin: 0; font: 600 26px 'Playfair Display', Georgia, serif; }
+.product-modal > p:not(.store-eyebrow) { margin: 0; color: var(--store-muted); font-size: 12px; }
+.modal-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; cursor: pointer; font-size: 24px; }
+
+@media (max-width: 760px) { .customer-panels { grid-template-columns: 1fr; } }
 
 .auth-screen {
   display: grid;

@@ -9,13 +9,14 @@ function escapeRegex(value) {
 
 router.get('/', async (request, response, next) => {
   try {
-    const filter = { isActive: true, isNewArrival: true }
+    const filter = { isActive: true }
     const search = typeof request.query.search === 'string'
       ? request.query.search.trim().slice(0, 100)
       : ''
     const category = typeof request.query.category === 'string'
       ? request.query.category.trim().slice(0, 80)
       : ''
+    if (request.query.newArrivals === 'true') filter.isNewArrival = true
 
     if (search) {
       const searchPattern = new RegExp(escapeRegex(search), 'i')
@@ -29,7 +30,7 @@ router.get('/', async (request, response, next) => {
 
     const storedProducts = await Product.find(filter)
       .sort({ createdAt: -1, _id: 1 })
-      .limit(50)
+      .limit(200)
       .lean()
     const products = storedProducts.map(({ _id, __v, ...product }) => ({
       ...product,

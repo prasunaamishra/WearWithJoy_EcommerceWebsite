@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage.jsx'
 import RoleDashboard from './components/RoleDashboard.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import CustomerPage from './pages/CustomerPage.jsx'
 
 function getPage() {
   const route = window.location.pathname.replace(/\/+$/, '') || '/'
@@ -49,6 +50,13 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (!user || user.role !== 'customer') { setCartCount(0); return }
+    fetch('/api/customer/cart', { credentials: 'include' }).then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) setCartCount(data.items.reduce((total, item) => total + item.quantity, 0)) })
+      .catch(() => {})
+  }, [user])
+
+  useEffect(() => {
     async function loadSession() {
       try {
         const response = await fetch('/api/auth/me', { credentials: 'include' })
@@ -75,7 +83,11 @@ function App() {
     setPage(getPage())
   }
 
-  function handleAddToCart() {
+  async function handleAddToCart(product, size) {
+    if (!user) { window.location.href = '/login'; return }
+    const response = await fetch('/api/customer/cart', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: product.id, size, quantity: 1 }) })
+    const data = await response.json()
+    if (!response.ok) return window.alert(data.message || 'Could not add this item.')
     setCartCount((count) => count + 1)
   }
 
@@ -118,6 +130,7 @@ function App() {
         <HomePage
           searchTerm={searchTerm}
           onAddToCart={handleAddToCart}
+          user={user}
         />
       ) : sessionLoading ? (
         <main className="route-message page-width" aria-live="polite">
@@ -137,6 +150,8 @@ function App() {
             Go to your dashboard
           </a>
         </main>
+      ) : page === 'customer' ? (
+        <CustomerPage user={user} onUserUpdated={(updated) => setUser({ ...user, ...updated })} />
       ) : (
         <RoleDashboard role={page} />
       )}

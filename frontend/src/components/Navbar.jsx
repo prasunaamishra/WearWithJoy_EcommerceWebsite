@@ -38,7 +38,7 @@ function Navbar({ user, onLogout, logoutError, cartCount, searchTerm, onSearch }
               aria-label="Search products"
             />
           </label>
-          <a className="store-icon-link" href="#new-arrivals" aria-label="View favorites">
+          <a className="store-icon-link" href={user?.role === 'customer' ? '/customer' : '#new-arrivals'} aria-label="View favorites">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.8 8.7c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.4 4.4 0 0 1 8.8-1 4.4 4.4 0 0 1 8.8 1Z" />
             </svg>
@@ -61,13 +61,13 @@ function Navbar({ user, onLogout, logoutError, cartCount, searchTerm, onSearch }
               </svg>
             </a>
           )}
-          <span className="store-cart" role="status" aria-label={`${cartCount} items in cart`}>
+          <a className="store-cart" href={user?.role === 'customer' ? '/customer' : '/login'} aria-label={`${cartCount} items in cart`}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 8h14l1 12H4L5 8Z" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
             <span className="store-cart-count">{cartCount}</span>
-          </span>
+          </a>
         </div>
       </nav>
       {logoutError && <p className="nav-error" role="alert">{logoutError}</p>}

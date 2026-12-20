@@ -7,6 +7,7 @@ const authRoutes = require('./routes/auth')
 const accessRoutes = require('./routes/access')
 const staffRoutes = require('./routes/staff')
 const productRoutes = require('./routes/products')
+const customerRoutes = require('./routes/customer')
 const { getJwtSecret } = require('./utils/auth')
 
 const app = express()
@@ -23,6 +24,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/access', accessRoutes)
 app.use('/api/staff', staffRoutes)
 app.use('/api/products', productRoutes)
+app.use('/api/customer', customerRoutes)
 
 app.use((request, response) => {
   response.status(404).json({ message: 'Route not found.' })

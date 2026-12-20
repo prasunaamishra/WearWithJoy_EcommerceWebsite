@@ -13,8 +13,9 @@ async function connectToDatabase() {
     )
   }
 
-  await mongoose.connect(connectionString)
-  console.log('Connected to MongoDB.')
+  const databaseName = process.env.MONGODB_DB_NAME || 'FYP'
+  await mongoose.connect(connectionString, { dbName: databaseName })
+  console.log(`Connected to MongoDB database ${databaseName}.`)
 }
 
 module.exports = connectToDatabase

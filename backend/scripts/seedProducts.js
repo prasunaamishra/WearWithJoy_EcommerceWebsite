@@ -38,6 +38,22 @@ const products = [
     price: 4600,
     isNewArrival: true,
   },
+  {
+    slug: 'blush-satin-wrap-blouse',
+    name: 'Blush Satin Wrap Blouse',
+    category: 'Tops & Blouses',
+    sizes: ['XS', 'S', 'M', 'L'],
+    price: 1950,
+    isNewArrival: true,
+  },
+  {
+    slug: 'petal-rose-wrap-dress',
+    name: 'Petal Rose Wrap Dress',
+    category: 'Dresses',
+    sizes: ['XS', 'S', 'M', 'L'],
+    price: 3150,
+    isNewArrival: true,
+  },
 ]
 
 async function seedProducts() {
