@@ -3,11 +3,15 @@ import { useState } from 'react'
 function AuthForm({ mode, onAuthenticated }) {
   const isRegister = mode === 'register'
   const [error, setError] = useState('')
+  const [showRegistrationSuccess, setShowRegistrationSuccess] = useState(
+    () => !isRegister && new URLSearchParams(window.location.search).get('registered') === '1',
+  )
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    setShowRegistrationSuccess(false)
 
     const formData = new FormData(event.currentTarget)
     const password = formData.get('password')
@@ -39,6 +43,11 @@ function AuthForm({ mode, onAuthenticated }) {
 
       if (!response.ok) {
         throw new Error(data.message || 'Authentication failed. Please try again.')
+      }
+
+      if (isRegister) {
+        window.location.assign('/login?registered=1')
+        return
       }
 
       onAuthenticated(data.user)
@@ -133,6 +142,11 @@ function AuthForm({ mode, onAuthenticated }) {
             )}
 
             {error && <p className="auth-error" role="alert">{error}</p>}
+            {showRegistrationSuccess && (
+              <p className="auth-success" role="status">
+                Your account was created. Please log in with your email and password.
+              </p>
+            )}
 
             <button className="auth-submit" type="submit" disabled={isSubmitting}>
               {isSubmitting

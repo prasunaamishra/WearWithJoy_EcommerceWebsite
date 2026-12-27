@@ -59,8 +59,7 @@ router.post('/register', async (request, response, next) => {
       role: 'customer',
     })
 
-    setAuthCookie(response, user)
-    return response.status(201).json({ user: toPublicUser(user) })
+    return response.status(201).json({ message: 'Your account was created. Please log in.' })
   } catch (error) {
     if (isDuplicateEmailError(error)) {
       return response.status(409).json({ message: 'An account with this email already exists.' })

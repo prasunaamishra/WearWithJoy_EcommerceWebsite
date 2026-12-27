@@ -720,6 +720,13 @@ button {
   line-height: 1.5;
 }
 
+.auth-success {
+  margin: 0;
+  color: #36754c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .auth-switch {
   margin: 21px 0 0;
   color: var(--muted);
@@ -1965,6 +1972,10 @@ body {
   font-size: 12px;
 }
 
+.auth-success {
+  grid-column: 1 / -1;
+}
+
 .auth-submit {
   grid-column: 1 / -1;
   width: 100%;
@@ -2285,6 +2296,7 @@ body {
 
   .auth-content .auth-field-full,
   .auth-error,
+  .auth-success,
   .auth-submit {
     grid-column: auto;
   }
