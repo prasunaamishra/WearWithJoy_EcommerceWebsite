@@ -21,6 +21,10 @@ async function requireAuth(request, response, next) {
       return response.status(401).json({ message: 'Your session is invalid. Please log in again.' })
     }
 
+    if (!user.isActive || !['admin', 'customer'].includes(user.role)) {
+      return response.status(403).json({ message: 'This account is not permitted to access the application.' })
+    }
+
     request.user = user
     return next()
   } catch (error) {

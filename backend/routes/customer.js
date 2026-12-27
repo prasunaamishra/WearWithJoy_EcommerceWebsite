@@ -8,7 +8,7 @@ const router = express.Router()
 router.use(requireAuth, requireRole('customer'))
 
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, phone: user.phone || '', address: user.address || '' }
+  return { id: user.id, name: user.fullName, email: user.email, phone: user.phone || '', address: user.address || '' }
 }
 
 router.get('/account', (req, res) => res.json({ user: publicUser(req.user) }))
@@ -20,7 +20,7 @@ router.patch('/account', async (req, res, next) => {
     return res.status(400).json({ message: 'Enter a valid name, phone number, and delivery address.' })
   }
   try {
-    req.user.name = name.trim(); req.user.phone = phone.trim(); req.user.address = address.trim()
+    req.user.fullName = name.trim(); req.user.phone = phone.trim(); req.user.address = address.trim()
     await req.user.save()
     return res.json({ user: publicUser(req.user) })
   } catch (error) { return next(error) }

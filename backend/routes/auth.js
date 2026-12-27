@@ -3,6 +3,7 @@ const express = require('express')
 const User = require('../models/User')
 const { requireAuth } = require('../middleware/requireAuth')
 const { AUTH_COOKIE_NAME, getAuthCookieOptions, setAuthCookie } = require('../utils/auth')
+const { ADMIN_EMAIL } = require('../utils/admin')
 
 const router = express.Router()
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -10,7 +11,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function toPublicUser(user) {
   return {
     id: user.id,
-    name: user.name,
+    name: user.fullName,
     email: user.email,
     role: user.role,
   }
@@ -41,6 +42,10 @@ router.post('/register', async (request, response, next) => {
 
   try {
     const normalizedEmail = email.trim().toLowerCase()
+    if (normalizedEmail === ADMIN_EMAIL) {
+      return response.status(400).json({ message: 'This email address is reserved for the administrator.' })
+    }
+
     const existingUser = await User.findOne({ email: normalizedEmail })
 
     if (existingUser) {
@@ -48,7 +53,7 @@ router.post('/register', async (request, response, next) => {
     }
 
     const user = await User.create({
-      name: name.trim(),
+      fullName: name.trim(),
       email: normalizedEmail,
       password,
       role: 'customer',
@@ -88,6 +93,10 @@ router.post('/login', async (request, response, next) => {
 
     if (!passwordMatches) {
       return response.status(401).json({ message: 'Email or password is incorrect.' })
+    }
+
+    if (!user.isActive) {
+      return response.status(403).json({ message: 'This account is inactive. Please contact the administrator.' })
     }
 
     setAuthCookie(response, user)

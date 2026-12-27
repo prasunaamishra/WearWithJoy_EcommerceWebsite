@@ -14,7 +14,6 @@ const ROLE_PERMISSIONS = Object.freeze({
     'orders:create',
     'orders:read:own',
   ]),
-  staff: Object.freeze([...STAFF_PERMISSIONS]),
   admin: Object.freeze([
     ...STAFF_PERMISSIONS,
     'products:manage',

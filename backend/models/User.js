@@ -3,7 +3,7 @@ const mongoose = require('mongoose')
 
 const userSchema = new mongoose.Schema(
   {
-    name: {
+    fullName: {
       type: String,
       required: true,
       trim: true,
@@ -32,8 +32,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['customer', 'staff', 'admin'],
+      enum: ['customer', 'admin'],
       default: 'customer',
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
     cart: [{
       product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
@@ -54,6 +58,11 @@ const userSchema = new mongoose.Schema(
       },
     },
   },
+)
+
+userSchema.index(
+  { role: 1 },
+  { unique: true, partialFilterExpression: { role: 'admin' } },
 )
 
 userSchema.pre('save', async function hashPassword() {
