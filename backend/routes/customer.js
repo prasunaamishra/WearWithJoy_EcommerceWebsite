@@ -3,6 +3,7 @@ const mongoose = require('mongoose')
 const Product = require('../models/Product')
 const Order = require('../models/Order')
 const { requireAuth, requireRole } = require('../middleware/requireAuth')
+const { getProductPricing } = require('../utils/productPricing')
 
 const router = express.Router()
 router.use(requireAuth, requireRole('customer'))
@@ -28,10 +29,17 @@ router.patch('/account', async (req, res, next) => {
 
 router.get('/cart', async (req, res, next) => {
   try {
-    await req.user.populate('cart.product')
+    await req.user.populate({
+      path: 'cart.product',
+      select: '+compareAtPrice +imageUrl',
+    })
     const items = req.user.cart.filter((line) => line.product?.isActive).map((line) => ({
-      productId: line.product.id, name: line.product.name, imageUrl: line.product.imageUrl,
-      price: line.product.price, size: line.size, quantity: line.quantity,
+      productId: line.product.id,
+      name: line.product.name,
+      imageUrl: line.product.images[0]?.url || line.product.imageUrl || '',
+      price: getProductPricing(line.product).discountedPrice,
+      size: line.size,
+      quantity: line.quantity,
     }))
     return res.json({ items })
   } catch (error) { return next(error) }
@@ -39,14 +47,19 @@ router.get('/cart', async (req, res, next) => {
 
 router.put('/cart', async (req, res, next) => {
   const { productId, size, quantity } = req.body || {}
-  if (!mongoose.isValidObjectId(productId) || typeof size !== 'string' || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+  if (!mongoose.isObjectIdOrHexString(productId) || typeof size !== 'string' || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
     return res.status(400).json({ message: 'Choose a valid product, size, and quantity.' })
   }
   try {
     const product = await Product.findOne({ _id: productId, isActive: true })
-    if (!product || !product.sizes.includes(size)) return res.status(404).json({ message: 'That product or size is unavailable.' })
+    if (!product || !product.sizes.includes(size) || product.stock < quantity) {
+      return res.status(404).json({ message: 'That product, size, or quantity is unavailable.' })
+    }
     const existing = req.user.cart.find((line) => line.product.equals(productId) && line.size === size)
-    if (existing) existing.quantity = Math.min(20, existing.quantity + quantity)
+    if (existing && existing.quantity + quantity > Math.min(20, product.stock)) {
+      return res.status(400).json({ message: 'The requested quantity is greater than the available cart or stock limit.' })
+    }
+    if (existing) existing.quantity += quantity
     else req.user.cart.push({ product: productId, size, quantity })
     await req.user.save()
     return res.json({ message: 'Added to cart.' })
@@ -63,13 +76,26 @@ router.delete('/cart/:productId/:size', async (req, res, next) => {
 
 router.get('/favorites', async (req, res, next) => {
   try {
-    await req.user.populate('favorites')
-    return res.json({ products: req.user.favorites.filter((product) => product?.isActive).map(({ _id, __v, ...product }) => ({ ...product, id: _id.toString() })) })
+    await req.user.populate({
+      path: 'favorites',
+      select: '+compareAtPrice +imageUrl',
+    })
+    return res.json({
+      products: req.user.favorites
+        .filter((product) => product?.isActive)
+        .map((product) => ({
+          id: product.id,
+          name: product.name,
+          category: product.category,
+          ...getProductPricing(product),
+          imageUrl: product.images[0]?.url || product.imageUrl || '',
+        })),
+    })
   } catch (error) { return next(error) }
 })
 
 router.put('/favorites/:productId', async (req, res, next) => {
-  if (!mongoose.isValidObjectId(req.params.productId)) return res.status(400).json({ message: 'Invalid product.' })
+  if (!mongoose.isObjectIdOrHexString(req.params.productId)) return res.status(400).json({ message: 'Invalid product.' })
   try {
     const product = await Product.findOne({ _id: req.params.productId, isActive: true })
     if (!product) return res.status(404).json({ message: 'Product not found.' })
@@ -92,10 +118,26 @@ router.post('/orders', async (req, res, next) => {
     return res.status(400).json({ message: 'Add a delivery address and valid phone number before checkout.' })
   }
   try {
-    const populated = await req.user.populate('cart.product')
-    const cart = populated.cart.filter((line) => line.product?.isActive && line.product.sizes.includes(line.size))
-    if (!cart.length) return res.status(400).json({ message: 'Your cart is empty. Add an available product first.' })
-    const items = cart.map((line) => ({ product: line.product.id, name: line.product.name, size: line.size, quantity: line.quantity, unitPrice: line.product.price }))
+    const populated = await req.user.populate({
+      path: 'cart.product',
+      select: '+compareAtPrice +imageUrl',
+    })
+    const cart = populated.cart.filter((line) =>
+      line.product?.isActive &&
+      line.product.sizes.includes(line.size) &&
+      line.quantity <= line.product.stock,
+    )
+    if (!populated.cart.length) return res.status(400).json({ message: 'Your cart is empty. Add an available product first.' })
+    if (cart.length !== populated.cart.length) {
+      return res.status(400).json({ message: 'Some cart items are unavailable or exceed stock. Update your cart before checkout.' })
+    }
+    const items = cart.map((line) => ({
+      product: line.product.id,
+      name: line.product.name,
+      size: line.size,
+      quantity: line.quantity,
+      unitPrice: getProductPricing(line.product).discountedPrice,
+    }))
     const order = await Order.create({ user: req.user.id, items, total: items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0), address: address.trim(), phone: phone.trim() })
     req.user.cart = []
     req.user.address = address.trim()

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 function Footer() {
   return (
     <footer className="store-footer" id="about">
@@ -10,9 +12,9 @@ function Footer() {
         </div>
         <p className="store-footer-tagline">Fashion. Confidence. You.</p>
         <nav className="store-footer-links" aria-label="Footer navigation">
-          <a href="/#about">About</a>
-          <a href="/#shop">Shop</a>
-          <a href="/#about">Contact</a>
+          <Link to="/shop">About</Link>
+          <Link to="/shop">Shop</Link>
+          <Link to="/shop">Contact</Link>
         </nav>
       </div>
       <div className="store-footer-bottom">

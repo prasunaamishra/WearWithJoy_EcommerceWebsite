@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 function AuthForm({ mode, onAuthenticated }) {
   const isRegister = mode === 'register'
+  const location = useLocation()
+  const navigate = useNavigate()
   const [error, setError] = useState('')
   const [showRegistrationSuccess, setShowRegistrationSuccess] = useState(
-    () => !isRegister && new URLSearchParams(window.location.search).get('registered') === '1',
+    () => !isRegister && new URLSearchParams(location.search).get('registered') === '1',
   )
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -46,7 +49,10 @@ function AuthForm({ mode, onAuthenticated }) {
       }
 
       if (isRegister) {
-        window.location.assign('/login?registered=1')
+        navigate('/login?registered=1', {
+          replace: true,
+          state: { from: location.state?.from },
+        })
         return
       }
 
@@ -159,9 +165,12 @@ function AuthForm({ mode, onAuthenticated }) {
 
           <p className="auth-switch">
             {isRegister ? 'Already have an account?' : 'New to Wear with Joy?'}{' '}
-            <a href={isRegister ? '/login' : '/register'}>
+            <Link
+              to={isRegister ? '/login' : '/register'}
+              state={{ from: location.state?.from }}
+            >
               {isRegister ? 'Log in' : 'Create an account'}
-            </a>
+            </Link>
           </p>
         </div>
       </section>

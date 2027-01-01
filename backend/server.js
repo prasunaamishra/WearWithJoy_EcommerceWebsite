@@ -5,6 +5,8 @@ const cookieParser = require('cookie-parser')
 const connectToDatabase = require('./config/db')
 const authRoutes = require('./routes/auth')
 const accessRoutes = require('./routes/access')
+const adminCatalogRoutes = require('./routes/adminCatalog')
+const categoryRoutes = require('./routes/categories')
 const staffRoutes = require('./routes/staff')
 const productRoutes = require('./routes/products')
 const customerRoutes = require('./routes/customer')
@@ -22,6 +24,8 @@ app.get('/api/test', (request, response) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/access', accessRoutes)
+app.use('/api/admin', adminCatalogRoutes)
+app.use('/api/categories', categoryRoutes)
 app.use('/api/staff', staffRoutes)
 app.use('/api/products', productRoutes)
 app.use('/api/customer', customerRoutes)
@@ -41,6 +45,18 @@ app.use((error, request, response, next) => {
 
   if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
     return response.status(400).json({ message: 'Request body must be valid JSON.' })
+  }
+
+  if (error.name === 'MulterError' && error.code === 'LIMIT_FILE_SIZE') {
+    return response.status(413).json({ message: 'Each product image must be 5 MB or smaller.' })
+  }
+
+  if (error.name === 'MulterError' || error.statusCode === 400) {
+    return response.status(400).json({ message: error.message })
+  }
+
+  if (error.statusCode === 503) {
+    return response.status(503).json({ message: error.message })
   }
 
   console.error('Request failed:', error.message)

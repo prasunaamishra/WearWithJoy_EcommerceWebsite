@@ -1,5 +1,7 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const Product = require('../models/Product')
+const { toPublicProduct } = require('../utils/productPricing')
 
 const router = express.Router()
 
@@ -28,16 +30,31 @@ router.get('/', async (request, response, next) => {
 
     if (category) filter.category = category
 
-    const storedProducts = await Product.find(filter)
+    const products = await Product.find(filter)
+      .select('+compareAtPrice +imageUrl')
       .sort({ createdAt: -1, _id: 1 })
       .limit(200)
       .lean()
-    const products = storedProducts.map(({ _id, __v, ...product }) => ({
-      ...product,
-      id: _id.toString(),
-    }))
 
-    return response.json({ products })
+    return response.json({ products: products.map(toPublicProduct) })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+router.get('/:productId', async (request, response, next) => {
+  if (!mongoose.isObjectIdOrHexString(request.params.productId)) {
+    return response.status(400).json({ message: 'Invalid product ID.' })
+  }
+
+  try {
+    const product = await Product.findOne({
+      _id: request.params.productId,
+      isActive: true,
+    }).select('+compareAtPrice +imageUrl').lean()
+
+    if (!product) return response.status(404).json({ message: 'Product not found.' })
+    return response.json({ product: toPublicProduct(product) })
   } catch (error) {
     return next(error)
   }

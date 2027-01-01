@@ -1,20 +1,29 @@
 import { useEffect, useState } from 'react'
-
-const categories = [
-  { name: 'Dresses', count: '38 styles' },
-  { name: 'Kurtis & Tunics', count: '42 styles' },
-  { name: 'Tops & Blouses', count: '29 styles' },
-  { name: 'Co-ord Sets', count: '24 styles' },
-]
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 function HomePage({ searchTerm, onAddToCart, user }) {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [favoriteIds, setFavoriteIds] = useState([])
   const [sizes, setSizes] = useState({})
   const [category, setCategory] = useState('')
-  const [detailsProduct, setDetailsProduct] = useState(null)
   const [loadingProducts, setLoadingProducts] = useState(true)
   const [productError, setProductError] = useState('')
+
+  useEffect(() => {
+    let isMounted = true
+    fetch('/api/categories')
+      .then(async (response) => {
+        const data = await response.json()
+        if (!response.ok) throw new Error(data.message || 'Could not load categories.')
+        return data.categories
+      })
+      .then((items) => { if (isMounted) setCategories(items) })
+      .catch((error) => { if (isMounted) setProductError(error.message) })
+    return () => { isMounted = false }
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -61,13 +70,16 @@ function HomePage({ searchTerm, onAddToCart, user }) {
   }, [searchTerm, category])
 
   useEffect(() => {
-    if (!user || user.role !== 'customer') { setFavoriteIds([]); return }
+    if (!user || user.role !== 'customer') return
     fetch('/api/customer/favorites', { credentials: 'include' }).then((response) => response.ok ? response.json() : null)
       .then((data) => { if (data) setFavoriteIds(data.products.map((product) => product.id)) }).catch(() => {})
   }, [user])
 
   function toggleFavorite(productId) {
-    if (!user) { window.location.href = '/login'; return }
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
     fetch(`/api/customer/favorites/${productId}`, { method: 'PUT', credentials: 'include' })
       .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.message); setFavoriteIds((ids) => data.favorite ? [...ids, productId] : ids.filter((id) => id !== productId)) })
       .catch((error) => setProductError(error.message || 'Could not update favorites.'))
@@ -85,12 +97,12 @@ function HomePage({ searchTerm, onAddToCart, user }) {
               sets—and preview every outfit in our Virtual Fitting Room before you order.
             </p>
             <div className="store-hero-actions">
-              <a className="store-button store-button-primary" href="#new-arrivals">
+              <Link className="store-button store-button-primary" to="/shop">
                 Shop Collection
-              </a>
-              <a className="store-button store-button-light" href="#fit-room">
+              </Link>
+              <Link className="store-button store-button-light" to="/shop">
                 <span aria-hidden="true">♙</span> Open Virtual Fitting Room
-              </a>
+              </Link>
             </div>
           </div>
           <div className="hero-image-placeholder" role="img" aria-label="Hero image placeholder" />
@@ -104,7 +116,7 @@ function HomePage({ searchTerm, onAddToCart, user }) {
               <h2>Shop by Category</h2>
               <p>Curated ready-made silhouettes for work, weekends, and celebrations</p>
             </div>
-            <a className="text-link" href="#new-arrivals">View All <span aria-hidden="true">→</span></a>
+            <Link className="text-link" to="/shop">View All <span aria-hidden="true">→</span></Link>
           </div>
           <div className="category-grid">
             {categories.map((item) => (
@@ -113,12 +125,13 @@ function HomePage({ searchTerm, onAddToCart, user }) {
                 <span className="category-info">
                   <span>
                     <strong>{item.name}</strong>
-                    <small>{item.count}</small>
+                    <small>Browse category</small>
                   </span>
                   <span className="card-arrow" aria-hidden="true">→</span>
                 </span>
               </button>
             ))}
+            {!categories.length && <p className="empty-search">No categories are available yet.</p>}
           </div>
         </section>
 
@@ -128,7 +141,7 @@ function HomePage({ searchTerm, onAddToCart, user }) {
               <h2>New Arrivals</h2>
               <p>Fresh ready-made pieces added this week</p>
             </div>
-            <a className="text-link" href="#shop">Browse Shop <span aria-hidden="true">→</span></a>
+            <Link className="text-link" to="/shop">Browse Shop <span aria-hidden="true">→</span></Link>
           </div>
           {searchTerm && (
             <p className="search-results" role="status">
@@ -146,15 +159,13 @@ function HomePage({ searchTerm, onAddToCart, user }) {
                 {searchTerm ? `No products match “${searchTerm}”.` : 'No products are available right now.'}
               </p>
             ) : products.map((product) => {
-              const isFavorite = favoriteIds.includes(product.id)
-              const discount = product.compareAtPrice
-                ? Math.round((1 - product.price / product.compareAtPrice) * 100)
-                : 0
+              const isFavorite = user?.role === 'customer' && favoriteIds.includes(product.id)
+              const discount = product.discountPercentage || 0
               return (
                 <article className="product-card" key={product.id}>
                   <div className="product-image-placeholder">
-                    {product.imageUrl && (
-                      <img className="product-image" src={product.imageUrl} alt={product.name} />
+                    {product.images?.[0]?.url && (
+                      <img className="product-image" src={product.images[0].url} alt={product.name} />
                     )}
                     {discount > 0 && <span className="discount-tag">{discount}% OFF</span>}
                     <button
@@ -173,19 +184,20 @@ function HomePage({ searchTerm, onAddToCart, user }) {
                     <p className="product-meta">{product.category} · {product.sizes.join(', ')}</p>
                     <h3>{product.name}</h3>
                     <p className="product-price">
-                      NPR {product.price.toLocaleString('en-IN')}
-                      {product.compareAtPrice && (
-                        <del>NPR {product.compareAtPrice.toLocaleString('en-IN')}</del>
+                      NPR {product.discountedPrice.toLocaleString('en-IN')}
+                      {discount > 0 && (
+                        <del>NPR {product.price.toLocaleString('en-IN')}</del>
                       )}
                     </p>
+                    <p className="product-availability">{product.available ? `${product.stock} in stock` : 'Out of stock'}</p>
                     <label className="product-size">Size <select value={sizes[product.id] || product.sizes[0]} onChange={(event) => setSizes({ ...sizes, [product.id]: event.target.value })}>{product.sizes.map((size) => <option key={size}>{size}</option>)}</select></label>
                     <div className="product-actions">
-                      <button className="store-button store-button-primary" type="button" onClick={() => onAddToCart(product, sizes[product.id] || product.sizes[0])}>
+                      <button className="store-button store-button-primary" type="button" disabled={!product.available || user?.role === 'admin'} onClick={() => onAddToCart(product, sizes[product.id] || product.sizes[0])}>
                         Add to Cart
                       </button>
-                      <button className="store-button store-button-soft" type="button" onClick={() => setDetailsProduct(product)}>
+                      <Link className="store-button store-button-soft" to={`/products/${product.id}`}>
                         Details
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </article>
@@ -215,7 +227,6 @@ function HomePage({ searchTerm, onAddToCart, user }) {
           <div><span aria-hidden="true">◉</span><p><strong>24/7 Support</strong><small>We’re here to help</small></p></div>
         </section>
       </div>
-      {detailsProduct && <div className="product-modal-backdrop" role="presentation" onClick={() => setDetailsProduct(null)}><section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-detail-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close details" onClick={() => setDetailsProduct(null)}>×</button>{detailsProduct.imageUrl && <img src={detailsProduct.imageUrl} alt={detailsProduct.name}/>}<p className="store-eyebrow">{detailsProduct.category}</p><h2 id="product-detail-title">{detailsProduct.name}</h2><p>Available sizes: {detailsProduct.sizes.join(', ')}</p><strong>{`NPR ${detailsProduct.price.toLocaleString('en-IN')}`}</strong><button className="store-button store-button-primary" type="button" onClick={() => { onAddToCart(detailsProduct, sizes[detailsProduct.id] || detailsProduct.sizes[0]); setDetailsProduct(null) }}>Add to cart</button></section></div>}
     </main>
   )
 }

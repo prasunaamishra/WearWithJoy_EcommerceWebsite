@@ -35,24 +35,36 @@ Customer registration rejects the administrator email after trimming and
 lowercasing the submitted address. User emails are normalized and protected by
 a MongoDB unique index.
 
-## Product catalog
+## Products, categories, and images
 
-`GET /api/products` returns active products from the `FYP.WearWithJoy` collection.
-Optional `search`, `category`, and `newArrivals=true` query parameters filter the results.
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`
+in `backend/.env` to enable product image uploads. These credentials are only
+used by the backend. Image uploads accept JPG, PNG, and WebP files up to 5 MB
+each, with at most five images per product.
+
+Public catalog endpoints:
+
+- `GET /api/products` lists active products; optional `search`, `category`, and
+  `newArrivals=true` query parameters filter results.
+- `GET /api/products/:productId` returns one active product.
+- `GET /api/categories` lists active categories.
+
+Admin endpoints require an authenticated admin session:
+
+- `GET`, `POST /api/admin/products` list and create products.
+- `PATCH`, `DELETE /api/admin/products/:productId` update or deactivate products.
+- `GET`, `POST /api/admin/categories` list and create categories.
+- `PATCH /api/admin/categories/:categoryId` update a category's name,
+  description, or active status. A category with products cannot be renamed,
+  and one with active products cannot be deactivated.
+
+The backend validates prices, discounts, stock, category selection, sizes, and
+product IDs. It calculates `discountedPrice` from the original `price` and
+`discountPercentage`; the client cannot set the calculated value. There is no
+automatic sample product or category seed. Add catalog data through the admin
+screens.
 
 The customer API is authenticated with the HTTP-only session cookie. It supports
 `/api/customer/account`, `/cart`, `/favorites`, and `/orders` for customer profile,
 shopping, and order history. Checkout records cash-on-delivery orders; payment
 processing is not configured.
-
-The starter catalog can be added with:
-
-```powershell
-npm run seed:products
-```
-
-The database name defaults to `FYP` and can be set with `MONGODB_DB_NAME`.
-This command writes six sample products to the `WearWithJoy` collection in the
-configured database, updating existing starter products by slug. Run it when
-you are ready to add demo catalog records. Sample products have no image URLs,
-so the frontend displays image placeholders until images are added.
