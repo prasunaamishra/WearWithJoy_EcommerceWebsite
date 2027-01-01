@@ -43,6 +43,7 @@ function toPublicProduct(product) {
     ...pricing,
     images,
     imageUrl: images[0]?.url || '',
+    primaryImageUrl: images[0]?.url || '',
     stock: Number.isInteger(product.stock) ? product.stock : 0,
     available: Number.isInteger(product.stock) && product.stock > 0,
   }

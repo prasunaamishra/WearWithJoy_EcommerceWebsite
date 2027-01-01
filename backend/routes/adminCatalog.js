@@ -4,7 +4,7 @@ const Category = require('../models/Category')
 const Product = require('../models/Product')
 const uploadProductImages = require('../middleware/uploadProductImages')
 const { requireAuth, requireRole } = require('../middleware/requireAuth')
-const { deleteProductImages, uploadProductImage } = require('../utils/cloudinary')
+const { deleteProductImages, uploadProductImage } = require('../utils/productImages')
 const { toPublicProduct } = require('../utils/productPricing')
 
 const router = express.Router()

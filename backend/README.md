@@ -37,10 +37,10 @@ a MongoDB unique index.
 
 ## Products, categories, and images
 
-Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`
-in `backend/.env` to enable product image uploads. These credentials are only
-used by the backend. Image uploads accept JPG, PNG, and WebP files up to 5 MB
-each, with at most five images per product.
+Product images are stored in `backend/uploads` and served by the backend. The
+uploads directory is excluded from Git so image files stay on the local server.
+Image uploads accept JPG, PNG, and WebP files up to 5 MB each, with at most five
+images per product.
 
 Public catalog endpoints:
 

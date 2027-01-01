@@ -2,6 +2,7 @@ require('dotenv').config()
 
 const express = require('express')
 const cookieParser = require('cookie-parser')
+const path = require('node:path')
 const connectToDatabase = require('./config/db')
 const authRoutes = require('./routes/auth')
 const accessRoutes = require('./routes/access')
@@ -17,6 +18,7 @@ const port = process.env.PORT || 5000
 
 app.use(express.json({ limit: '10kb' }))
 app.use(cookieParser())
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { fallthrough: false, maxAge: '1d' }))
 
 app.get('/api/test', (request, response) => {
   response.json({ message: 'Wear with Joy backend is running!' })

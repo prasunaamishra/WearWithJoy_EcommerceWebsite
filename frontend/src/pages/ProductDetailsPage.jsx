@@ -5,6 +5,7 @@ function ProductDetailsPage({ user, onAddToCart }) {
   const { id } = useParams()
   const [product, setProduct] = useState(null)
   const [size, setSize] = useState('')
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -19,6 +20,7 @@ function ProductDetailsPage({ user, onAddToCart }) {
         if (!response.ok) throw new Error(data.message || 'Could not load this product.')
         setProduct(data.product)
         setSize(data.product.sizes[0] || '')
+        setActiveImageIndex(0)
       } catch (loadError) {
         if (loadError.name !== 'AbortError') setError(loadError.message)
       } finally {
@@ -32,13 +34,18 @@ function ProductDetailsPage({ user, onAddToCart }) {
   if (loading) return <main className="product-detail-page"><p role="status">Loading product…</p></main>
   if (error) return <main className="product-detail-page"><p className="catalog-error" role="alert">{error}</p><Link to="/shop">Back to shop</Link></main>
   if (!product) return null
+  const images = product.images?.length ? product.images : product.imageUrl ? [{ url: product.imageUrl }] : []
+  const activeImage = images[activeImageIndex] || images[0]
 
   return (
     <main className="product-detail-page">
       <Link className="product-detail-back" to="/shop">← Back to shop</Link>
       <section className="product-detail-card">
-        <div className="product-detail-image">
-          {product.imageUrl && <img src={product.imageUrl} alt={product.name} />}
+        <div className="product-detail-gallery">
+          <div className="product-detail-image">
+            {activeImage ? <img src={activeImage.url} alt={`${product.name}, image ${activeImageIndex + 1} of ${images.length}`} /> : <span className="product-detail-image-empty">Wear with Joy</span>}
+          </div>
+          {images.length > 1 && <div className="product-detail-thumbnails" aria-label="Product images">{images.map((image, index) => <button className={index === activeImageIndex ? 'is-selected' : ''} key={`${image.publicId || image.url}-${index}`} type="button" aria-label={`View product image ${index + 1}`} aria-pressed={index === activeImageIndex} onClick={() => setActiveImageIndex(index)}><img src={image.url} alt="" /></button>)}</div>}
         </div>
         <div className="product-detail-copy">
           <p className="store-eyebrow">{product.category}</p>
